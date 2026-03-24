@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC Economy Special Mock</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #0284c7; --bg: #f8fafc; --success: #22c55e; --error: #ef4444; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: #1e293b; margin: 0; line-height: 1.6; }
+        
+        header { background: var(--primary); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .container { max-width: 1100px; margin: 2rem auto; display: grid; grid-template-columns: 1fr 320px; gap: 2rem; padding: 0 1rem; }
+        
+        .card { background: white; padding: 2rem; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .q-meta { font-size: 0.8rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 0.05em; }
+        
+        .q-text { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; white-space: pre-line; }
+        .option { padding: 1rem; border: 2px solid #f1f5f9; border-radius: 0.75rem; cursor: pointer; margin-bottom: 0.75rem; transition: all 0.2s; display: flex; align-items: center; }
+        .option:hover { border-color: var(--accent); background: #f0f9ff; }
+        .option.selected { border-color: var(--accent); background: #e0f2fe; font-weight: 600; }
+        
+        /* Review Colors */
+        .option.correct { background: #dcfce7; border-color: var(--success); color: #166534; }
+        .option.wrong { background: #fee2e2; border-color: var(--error); color: #991b1b; }
+        .exp { background: #f8fafc; padding: 1.5rem; border-radius: 0.75rem; border-left: 4px solid var(--accent); margin-top: 1.5rem; font-size: 0.95rem; }
+
+        /* Performance Chart */
+        .chart-bar { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+        .chart-fill { height: 100%; background: var(--accent); transition: width 1s ease-in-out; }
+
+        .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin: 1rem 0; }
+        .nav-btn { aspect-ratio: 1; border: 1px solid #cbd5e1; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; }
+        .nav-btn.active { border: 2px solid var(--accent); color: var(--accent); }
+        .nav-btn.done { background: var(--primary); color: white; border: none; }
+        
+        .btn { width: 100%; padding: 0.8rem; border-radius: 0.5rem; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; }
+        .btn-next { background: var(--accent); color: white; }
+        .btn-finish { background: var(--success); color: white; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>ECONOMY <span style="font-weight: 300;">SPECIAL MOCK</span></div>
+    <div id="timer">60:00</div>
+</header>
+
+<div class="container" id="test-view">
+    <main>
+        <div class="card">
+            <div id="q-meta" class="q-meta"></div>
+            <div id="q-text" class="q-text">Loading...</div>
+            <div id="options-box"></div>
+            <div id="explanation" class="hidden"></div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn" style="background:#e2e8f0" onclick="move(-1)">Previous</button>
+                <button class="btn btn-next" onclick="move(1)">Next Question</button>
+            </div>
+        </div>
+    </main>
+
+    <aside>
+        <div class="card" style="padding: 1.5rem;">
+            <div style="font-weight: 800;">Question Palette</div>
+            <div id="palette" class="nav-grid"></div>
+            <button class="btn btn-finish" id="finish-btn" onclick="submit()">Finish Test</button>
+        </div>
+    </aside>
+</div>
+
+<div id="results" class="container hidden" style="grid-template-columns: 1fr;">
+    <div class="card" style="text-align: center;">
+        <h2>Mock Result</h2>
+        <div id="score" style="font-size: 4rem; font-weight: 900; color: var(--accent);">0.00</div>
+        <p>Total Marks (Standard -0.66 Penalty)</p>
+        
+        <div id="analytics" style="max-width: 500px; margin: 2rem auto; text-align: left;"></div>
+        
+        <button class="btn btn-next" onclick="startReview()" style="max-width: 300px;">Review Answers</button>
+        <button class="btn" style="max-width: 300px; background:#e2e8f0; margin-top:1rem;" onclick="location.reload()">Restart</button>
+    </div>
+</div>
+
+<script>
+const economyDB = [
+    // --- BANKING & MONETARY ---
+    { sub: "Banking", q: "With reference to 'Small Finance Banks' (SFBs), consider the following:\n1. They must extend 75% of their adjusted net bank credit to Priority Sector Lending.\n2. They cannot undertake any form of non-banking financial activity.\n\nWhich is correct?", options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"], correct: 0, exp: "1 is correct. 2 is incorrect; they can distribute mutual funds, insurance, and other third-party products with prior approval." },
+    { sub: "Monetary Policy", q: "In the context of the Indian economy, 'Base Rate' is the interest rate below which:", options: ["A bank is not permitted to lend", "RBI does not lend to banks", "Government does not borrow", "No NBFC can operate"], correct: 0, exp: "Base Rate is the minimum interest rate of a bank below which it cannot lend, except in cases allowed by RBI." },
+    { sub: "Banking", q: "With reference to 'RTGS' and 'NEFT', which is correct?", options: ["RTGS is for small value, NEFT for high value", "RBI mandates inward transactions for both must be free", "NEFT works 24/7, RTGS only on weekdays", "Both are managed by NPCI"], correct: 1, exp: "Both systems are owned and operated by the RBI. Per RBI guidelines, banks cannot charge customers for receiving funds (inward) via these modes." },
+    { sub: "Financial Markets", q: "The 'Insolvency and Bankruptcy Code' (IBC) provides a time-bound process of how many days for resolution?", options: ["90 days", "180 days", "360 days", "No fixed limit"], correct: 1, exp: "The IBC mandates a 180-day period (extensible by 90 days) for the Corporate Insolvency Resolution Process (CIRP)." },
+    { sub: "Banking", q: "In India, 'Financial Inclusion' is a primary objective of which of the following?\n1. Lead Bank Scheme\n2. Regional Rural Banks\n3. Business Correspondents", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], correct: 3, exp: "All three are instruments used by the RBI and Government to extend banking services to unbanked areas." },
+
+    // --- FISCAL & TAXATION ---
+    { sub: "Fiscal Policy", q: "Which of the following is considered 'Revenue Expenditure'?", options: ["Construction of a school building", "Repayment of a loan principal", "Payment of interest on loans", "Purchase of machinery"], correct: 2, exp: "Interest payments are revenue expenditure as they do not create an asset or reduce a liability, unlike the other options which are capital in nature." },
+    { sub: "Taxation", q: "In India, 'Goods and Services Tax' (GST) is a destination-based tax on consumption of:", options: ["Goods only", "Services only", "Both Goods and Services", "Only luxury items"], correct: 2, exp: "GST is a comprehensive, multi-stage, destination-based tax that is levied on every value addition for both goods and services." },
+    { sub: "Fiscal Policy", q: "The 'NK Singh Committee' is associated with the review of which Act?", options: ["SEBI Act", "FRBM Act", "Companies Act", "Banking Regulation Act"], correct: 1, exp: "The committee was set up to review the Fiscal Responsibility and Budget Management (FRBM) Act, 2003." },
+    { sub: "Taxation", q: "Which of the following taxes is NOT subsumed under GST?", options: ["Excise Duty", "Service Tax", "Basic Customs Duty", "Value Added Tax (VAT)"], correct: 2, exp: "Basic Customs Duty is still levied separately on imports, whereas most other indirect taxes were merged into GST." },
+    { sub: "Fiscal Policy", q: "When the government reduces taxes and increases spending to boost the economy, it is called:", options: ["Contractionary policy", "Neutral policy", "Expansionary fiscal policy", "Monetary easing"], correct: 2, exp: "Expansionary fiscal policy involves lowering taxes and/or increasing government spending to stimulate demand." },
+
+    // --- EXTERNAL SECTOR ---
+    { sub: "External Sector", q: "With reference to 'Foreign Direct Investment' (FDI), which is usually included?", options: ["Speculative short-term flows", "Portfolio investments", "Reinvested earnings by foreign entities", "Commercial bank loans"], correct: 2, exp: "FDI includes equity capital, reinvested earnings, and intra-company loans between the parent and the subsidiary." },
+    { sub: "External Sector", q: "A 'Current Account Deficit' (CAD) in the Balance of Payments occurs when:", options: ["Exports exceed Imports", "Value of imported goods/services exceeds Exports", "Forex reserves increase", "Capital inflows are zero"], correct: 1, exp: "CAD represents the net gap between total exports and total imports of goods, services, and transfers." },
+    { sub: "External Sector", q: "Which organization publishes the 'World Economic Outlook'?", options: ["World Bank", "IMF", "WTO", "OECD"], correct: 1, exp: "The International Monetary Fund (IMF) publishes the WEO twice a year." },
+    { sub: "External Sector", q: "The term 'Most Favored Nation' (MFN) is a principle of which body?", options: ["IMF", "World Bank", "WTO", "G20"], correct: 2, exp: "MFN is a core principle of the WTO requiring members to treat all trading partners equally." },
+    { sub: "External Sector", q: "In the context of BoP, 'Invisibles' include which of the following?\n1. Services\n2. Transfers\n3. Income from investments", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], correct: 3, exp: "The 'Invisible' account within the Current Account includes services (software, travel), transfers (remittances), and income (interest, profit)." },
+
+    // --- CONCEPTS & MACRO ---
+    { sub: "Macroeconomics", q: "What is the 'Gini Coefficient' used to measure?", options: ["Inflation", "Economic Growth", "Income Inequality", "Unemployment"], correct: 2, exp: "The Gini coefficient measures the extent to which the distribution of income among individuals deviates from a perfectly equal distribution." },
+    { sub: "Concepts", q: "The 'Phillips Curve' describes the relationship between:", options: ["Tax rates and revenue", "Inflation and Unemployment", "Exports and Imports", "Savings and Investment"], correct: 1, exp: "The Phillips curve traditionally suggests an inverse relationship between the rate of unemployment and the rate of inflation." },
+    { sub: "Macroeconomics", q: "In India, 'Headline Inflation' is based on which index?", options: ["WPI", "CPI-Combined", "GDP Deflator", "Sensex"], correct: 1, exp: "The RBI uses CPI (Combined) as the primary 'headline' measure for its inflation-targeting framework." },
+    { sub: "Concepts", q: "What is 'Stagflation'?", options: ["High growth and high inflation", "Low growth and low inflation", "High inflation and stagnant growth/high unemployment", "Deflation with high growth"], correct: 2, exp: "Stagflation is an economic condition where the inflation rate is high, the economic growth rate slows, and unemployment remains steadily high." },
+    { sub: "Macroeconomics", q: "The 'GDP Deflator' is used to measure:", options: ["The change in price of a specific basket of goods", "The ratio of Nominal GDP to Real GDP", "Total exports of a country", "Total government debt"], correct: 1, exp: "GDP Deflator = (Nominal GDP / Real GDP) x 100. It measures the level of prices of all new, domestically produced, final goods and services in an economy." },
+
+    // --- SCHEMES & GOVERNANCE ---
+    { sub: "Schemes", q: "The 'PM-KUSUM' scheme is primarily aimed at:", options: ["Direct cash to farmers", "Solarization of agricultural pumps", "Free crop insurance", "Building rural roads"], correct: 1, exp: "The scheme aims to provide energy security to farmers by installing solar pumps and grid-connected solar power plants." },
+    { sub: "Governance", q: "Which body publishes the 'Ease of Doing Business' report (now discontinued)?", options: ["WEF", "World Bank", "IMF", "WTO"], correct: 1, exp: "The World Bank used to publish this report until its discontinuation in 2021." },
+    { sub: "Governance", q: "The 'NITI Aayog' was established to replace which body?", options: ["National Development Council", "Planning Commission", "Finance Commission", "Zonal Council"], correct: 1, exp: "NITI Aayog (National Institution for Transforming India) replaced the Planning Commission on January 1, 2015." },
+    { sub: "Schemes", q: "In the context of the Indian economy, 'Priority Sector Lending' (PSL) applies to:", options: ["Only Public Sector Banks", "Only Foreign Banks", "All Commercial Banks in India", "Only Rural Banks"], correct: 2, exp: "PSL mandates apply to all domestic commercial banks and foreign banks with more than 20 branches in India." },
+    { sub: "Governance", q: "Which of the following is NOT a 'Maharatna' PSU as of recent updates?", options: ["ONGC", "BHEL", "HAL", "NTPC"], correct: 2, exp: "As of 2024, Hindustan Aeronautics Limited (HAL) was a Navratna (though recently upgraded to Maharatna status), whereas ONGC and NTPC have long been Maharatnas." },
+
+    // --- MISCELLANEOUS ---
+    { sub: "Concepts", q: "The term 'Disinflation' refers to:", options: ["A general fall in prices", "A reduction in the rate of inflation", "Negative inflation", "A sudden spike in prices"], correct: 1, exp: "Disinflation is a slowing in the rate of price inflation. It is not to be confused with deflation (where prices actually fall)." },
+    { sub: "Concepts", q: "Which of the following is an 'Automatic Stabilizer' in an economy?", options: ["New infrastructure project", "Income Tax", "Open Market Operations", "Repayment of debt"], correct: 1, exp: "Automatic stabilizers are features of the tax and transfer systems (like progressive income tax) that act to dampen fluctuations in real GDP without any explicit government action." },
+    { sub: "Banking", q: "What is the 'Marginal Standing Facility' (MSF)?", options: ["The rate at which RBI lends to commercial banks for long term", "A window for banks to borrow from RBI in an emergency over and above LAF", "The rate at which banks lend to their best customers", "The rate of interest on savings accounts"], correct: 1, exp: "MSF is a window for banks to borrow from the RBI in an emergency when inter-bank liquidity dries up, typically at a higher rate than the Repo rate." },
+    { sub: "Financial Markets", q: "The 'Sensex' is based on the stock prices of how many companies?", options: ["50", "30", "100", "500"], correct: 1, exp: "The BSE Sensex is a free-float market-weighted stock market index of 30 well-established companies." },
+    { sub: "Concepts", q: "Which of the following best describes 'Capital Adequacy Ratio' (CAR)?", options: ["Ratio of total debt to total equity", "The amount of capital a bank must hold against its risk-weighted assets", "The ratio of gold reserves to currency in circulation", "The ratio of SLR to CRR"], correct: 1, exp: "CAR is a measure of a bank's available capital expressed as a percentage of a bank's risk-weighted credit exposures, essential for absorbing losses." },
+
+    // --- AGRICULTURE ECONOMY ---
+    { sub: "Agriculture", q: "With reference to the 'Minimum Support Price' (MSP) in India, consider the following:\n1. MSP is announced for 22 mandated crops and Fair and Remunerative Price (FRP) for sugarcane.\n2. The Cabinet Committee on Economic Affairs (CCEA) takes the final decision on MSP levels.\n3. MSP is based on the recommendations of the CACP.\n\nHow many are correct?", options: ["Only one", "Only two", "All three", "None"], correct: 2, exp: "All three are correct. The Commission for Agricultural Costs and Prices (CACP) recommends, and the CCEA chaired by the PM finalizes the prices." },
+    { sub: "Agriculture", q: "In the context of Indian agriculture, 'Small Farmer Large Field' concept refers to:", options: ["Resettlement of marginal farmers", "Farmers organizing into groups to synchronize operations", "Corporate bodies taking over farm land", "Government providing free seeds"], correct: 1, exp: "SFLF is a collective action model that helps smallholders achieve economies of scale and bargaining power without losing land ownership." },
+    { sub: "Agriculture", q: "Which of the following is the 'Nodal Agency' for the procurement of pulses and oilseeds under Price Support Scheme (PSS)?", options: ["FCI", "NAFED", "NITI Aayog", "TRIFED"], correct: 1, exp: "NAFED (National Agricultural Cooperative Marketing Federation of India) is the nodal agency for pulses and oilseeds, whereas FCI handles cereals." },
+    { sub: "Agriculture", q: "With reference to 'Niger seeds', consider the following:\n1. It is cultivated as a Kharif crop in India.\n2. India is a major exporter of Niger seeds.\n3. Government of India provides MSP for Niger seeds.\n\nHow many are correct?", options: ["Only one", "Only two", "All three", "None"], correct: 2, exp: "All three are correct. Niger is a minor oilseed used for bird feed and oil, especially by tribal communities, and is part of the 22 MSP crops." },
+    { sub: "Agriculture", q: "The 'Fair and Remunerative Price' (FRP) of Sugarcane is approved by:", options: ["CCEA", "CACP", "Directorate of Sugar", "State Governments"], correct: 0, exp: "The FRP is determined on the basis of recommendations of CACP and approved by the Cabinet Committee on Economic Affairs." },
+
+    // --- DIGITAL FINANCE & INNOVATION ---
+    { sub: "Digital Finance", q: "With reference to 'Central Bank Digital Currency' (CBDC), consider the following:\n1. It is a digital form of fiat money.\n2. It can be transacted without a bank account.\n3. It is a liability on the balance sheet of the Central Bank.\n\nHow many are correct?", options: ["Only one", "Only two", "All three", "None"], correct: 2, exp: "All three are correct. CBDC (e-Rupee) is legal tender in digital form and represents a direct claim on the RBI, unlike private crypto." },
+    { sub: "Digital Finance", q: "The term 'Tokenization' in digital payments refers to:", options: ["Replacing card details with a unique code", "Mining of cryptocurrency", "Printing of physical tokens", "Converting cash to digital wallet balance"], correct: 0, exp: "Tokenization replaces sensitive card details (16-digit number, expiry) with a unique 'token' to enhance security in online transactions." },
+    { sub: "Digital Finance", q: "Which entity developed and operates the 'Unified Payments Interface' (UPI)?", options: ["RBI", "NPCI", "Ministry of Finance", "NITI Aayog"], correct: 1, exp: "NPCI (National Payments Corporation of India), an umbrella organization for retail payments, developed UPI." },
+    { sub: "Digital Finance", q: "What is 'Account Aggregator' (AA) framework in the Indian financial system?", options: ["A body to merge public sector banks", "A consent-based data sharing intermediary", "A system to track black money", "A digital currency exchange"], correct: 1, exp: "AA is a financial data-sharing system that allows users to share their financial data (bank statements, tax info) securely with lenders or wealth managers." },
+
+    // --- EXTERNAL SECTOR & GLOBAL BODIES ---
+    { sub: "International", q: "The 'Special Drawing Rights' (SDR) basket includes which of the following currencies?\n1. US Dollar\n2. Japanese Yen\n3. Chinese Renminbi\n4. Indian Rupee", options: ["1, 2 and 3 only", "2, 3 and 4 only", "1 and 3 only", "All four"], correct: 0, exp: "The SDR basket includes the USD, Euro, RMB, Yen, and British Pound. The Indian Rupee is not currently in the basket." },
+    { sub: "International", q: "Which organization publishes the 'Global Financial Stability Report'?", options: ["World Bank", "IMF", "WTO", "WEF"], correct: 1, exp: "The IMF publishes the GFSR twice a year to assess the global financial system and markets." },
+    { sub: "External Sector", q: "What is the 'Current Account' in Balance of Payments?\n1. Trade in goods\n2. Trade in services\n3. Transfer payments\n4. Foreign Direct Investment", options: ["1, 2 and 3 only", "2 and 4 only", "1 and 4 only", "All four"], correct: 0, exp: "Current account includes visible trade (goods), invisible trade (services), and transfers. FDI is part of the Capital Account." },
+    { sub: "International", q: "The term 'Amber Box' and 'Green Box' are associated with:", options: ["Climate change protocols", "WTO subsidies on agriculture", "Cybersecurity standards", "Maritime safety codes"], correct: 1, exp: "These 'Boxes' classify agricultural subsidies under the WTO Agreement on Agriculture based on their trade-distorting effects." },
+    { sub: "External Sector", q: "In the context of the Indian economy, 'Non-Debt Capital Receipts' include:", options: ["Tax revenue", "Disinvestment proceeds", "Internal market borrowings", "External grants"], correct: 1, exp: "Non-debt capital receipts (NDCR) like disinvestment or recovery of loans do not create a future repayment burden/debt." },
+
+    // --- INFRASTRUCTURE & INDUSTRY ---
+    { sub: "Industry", q: "The 'Index of Eight Core Industries' is released by:", options: ["NITI Aayog", "Office of Economic Adviser (DPIIT)", "CSO", "Labour Bureau"], correct: 1, exp: "The ICI measures the combined and individual performance of 8 core industries (Coal, Crude, Gas, Refinery, Fertilizers, Steel, Cement, Electricity)." },
+    { sub: "Infrastructure", q: "With reference to 'InvITs' (Infrastructure Investment Trusts), consider the following:\n1. They are similar to mutual funds for infrastructure projects.\n2. They are regulated by the SEBI.\n3. They allow small investors to get exposure to infrastructure assets.\n\nHow many are correct?", options: ["Only one", "Only two", "All three", "None"], correct: 2, exp: "All three are correct. InvITs pool small sums from investors to invest in income-generating infrastructure assets." },
+    { sub: "Industry", q: "The 'Production Linked Incentive' (PLI) scheme aims to:", options: ["Import more raw materials", "Boost domestic manufacturing and exports", "Reduce labor wages", "Nationalize private industries"], correct: 1, exp: "PLI offers incentives to companies on incremental sales from products manufactured in domestic units to make India a manufacturing hub." },
+    { sub: "Infrastructure", q: "What is the primary objective of the 'PM Gati Shakti' National Master Plan?", options: ["Direct cash transfer to laborers", "Integrated planning and synchronized implementation of infra projects", "Free broadband to all villages", "Privatization of Railways"], correct: 1, exp: "Gati Shakti uses a GIS-based platform to bring 16 ministries together for integrated infrastructure planning and to reduce logistics costs." },
+
+    // --- MACRO CONCEPTS ---
+    { sub: "Concepts", q: "The 'Gini Coefficient' measures which of the following?", options: ["Inflation rate", "Income inequality", "Economic growth", "Unemployment"], correct: 1, exp: "Gini coefficient measures the distribution of income or wealth across a population. 0 is perfect equality, 1 is perfect inequality." },
+    { sub: "Concepts", q: "What does 'Gross Value Added' (GVA) represent?", options: ["Total consumption in economy", "Value of output minus value of intermediate consumption", "Total taxes collected", "Total exports minus imports"], correct: 1, exp: "GVA provides the value for the amount of goods and services produced in an economy after deducting the cost of inputs used." },
+    { sub: "Concepts", q: "In a 'Liquidity Trap', which of the following is true?", options: ["Interest rates are very high", "Monetary policy becomes ineffective", "Everyone wants to invest in stocks", "Banks have no cash"], correct: 1, exp: "A liquidity trap occurs when interest rates are so low that people prefer holding cash over bonds/investments, making monetary policy powerless to stimulate growth." },
+    { sub: "Concepts", q: "What is 'Base Effect' in the context of inflation?", options: ["Increase in tax rates", "Impact of the price level of the previous year on calculation", "Rise in the cost of raw materials", "Fall in global crude prices"], correct: 1, exp: "Base effect refers to the impact of the corresponding period's price level from the previous year on the current inflation percentage." },
+
+    // --- FISCAL & MISC ---
+    { sub: "Fiscal Policy", q: "The 'Fiscal Responsibility and Budget Management' (FRBM) Act aims at:", options: ["Increasing taxes", "Reducing fiscal and revenue deficits", "Merging public banks", "Controlling the stock market"], correct: 1, exp: "The FRBM Act, 2003 targets fiscal discipline by setting limits on government debt and deficits." },
+    { sub: "Fiscal Policy", q: "Which of the following is a 'Capital Receipt'?", options: ["Income tax collection", "Dividend from PSUs", "Recovery of loans", "Fees and fines"], correct: 2, exp: "Recovery of loans is a capital receipt as it reduces an asset. The others are revenue receipts." },
+    { sub: "Concepts", q: "The term 'Disinflation' refers to:", options: ["A general fall in prices", "A reduction in the rate of inflation", "Negative inflation", "A sudden spike in prices"], correct: 1, exp: "Disinflation is a slowing in the rate of price inflation (e.g., inflation falling from 10% to 5%). Deflation is when prices actually fall below zero." },
+    { sub: "Banking", q: "With reference to 'Payment Banks', consider the following:\n1. They can accept deposits up to ₹2 lakh per customer.\n2. They cannot issue credit cards.\n3. They cannot provide loans.\n\nHow many are correct?", options: ["Only one", "Only two", "All three", "None"], correct: 2, exp: "All three are correct. Payment banks are 'niche' banks designed for small savings and payments, not for lending or credit products." },
+    { sub: "Banking", q: "The 'Marginal Cost of Funds Based Lending Rate' (MCLR) is used by banks to:", options: ["Determine deposit rates", "Set interest rates for loans", "Calculate tax liabilities", "Fix dividend payouts"], correct: 1, exp: "MCLR is the internal benchmark rate for banks used to determine the interest rates for various loans." },
+    { sub: "Macroeconomics", q: "What is 'Purchasing Power Parity' (PPP)?", options: ["Exchange rate based on trade balance", "Exchange rate that equalizes the price of a basket of goods in different currencies", "Value of a currency in terms of gold", "Rate of interest in international markets"], correct: 1, exp: "PPP allows for comparing the purchasing power of different currencies using a 'basket of goods' approach." },
+    { sub: "Taxation", q: "The 'Lafer Curve' shows the relationship between:", options: ["Inflation and growth", "Tax rates and tax revenue", "Imports and exports", "Debt and GDP"], correct: 1, exp: "The Laffer curve suggests that there is an optimal tax rate that maximizes total government tax revenue." },
+    { sub: "Concepts", q: "In the context of economy, 'Moral Hazard' refers to:", options: ["Illegal stock trading", "A party taking more risks because someone else bears the cost", "High ethical standards in business", "Losses due to natural disasters"], correct: 1, exp: "Moral hazard occurs when an entity has an incentive to increase its exposure to risk because it does not bear the full consequences of that risk (e.g., bank bailouts)." },
+
+    // --- SUSTAINABLE & BLUE ECONOMY ---
+    { sub: "Environment-Econ", q: "What is 'Blue Carbon'?", options: ["Carbon in the solar atmosphere", "Carbon captured by ocean and coastal ecosystems", "Carbon footprint of the shipping industry", "Carbon sequestered in permafrost"], correct: 1, exp: "Blue carbon refers to the carbon stored in coastal and marine ecosystems like mangroves, seagrasses, and salt marshes, which sequester carbon much faster than terrestrial forests." },
+    { sub: "Sustainable Finance", q: "The term 'Greenwashing' refers to:", options: ["Painting factories green", "False or misleading claims about environmental benefits", "Cleaning up oil spills in the ocean", "Using recycled water for agriculture"], correct: 1, exp: "Greenwashing is a deceptive marketing tactic used to make a company appear more environmentally friendly than it actually is." },
+    { sub: "Blue Economy", q: "Which of the following are components of the 'Blue Economy'?\n1. Sustainable Fisheries\n2. Ocean Renewable Energy\n3. Deep-sea Mining\n4. Maritime Transport", options: ["1 and 4 only", "2 and 3 only", "1, 2 and 4 only", "All of the above"], correct: 3, exp: "The Blue Economy encompasses all economic activities related to oceans, seas, and coasts, aiming for sustainable growth while preserving ecosystem health." },
+    { sub: "Environment-Econ", q: "The 'Sovereign Green Bonds' issued by the Government of India are used to fund:", options: ["Defence equipment", "Public sector salaries", "Green infrastructure projects", "Repayment of external debt"], correct: 2, exp: "Sovereign Green Bonds are specifically earmarked for projects that have positive environmental impacts, such as renewable energy and clean transport." },
+
+    // --- LABOR & EMPLOYMENT ---
+    { sub: "Labor Econ", q: "With reference to 'Casual Workers' in India, consider the following:\n1. They are entitled to Employees Provident Fund (EPF) coverage.\n2. They are entitled to regular working hours and overtime payment.\n3. The government can mandate wage payment through bank accounts only.", options: ["1 and 2 only", "2 and 3 only", "1 only", "1, 2 and 3"], correct: 3, exp: "Supreme Court rulings and the Code on Wages ensure that casual workers have rights to social security, regulated hours, and transparent payment methods." },
+    { sub: "Labor Econ", q: "What is 'Gig Economy'?", options: ["An economy based on agriculture", "A labor market characterized by short-term contracts or freelance work", "An economy dominated by heavy industries", "A system where all workers are government employees"], correct: 1, exp: "The Gig Economy involves independent contractors and freelancers rather than full-time permanent employees, often mediated by digital platforms." },
+    { sub: "Labor Econ", q: "The 'Periodic Labour Force Survey' (PLFS) is released by:", options: ["NITI Aayog", "Ministry of Labour", "National Statistical Office (NSO)", "RBI"], correct: 2, exp: "The NSO, under the Ministry of Statistics and Programme Implementation (MoSPI), releases the PLFS to estimate key employment and unemployment indicators." },
+
+    // --- BANKING & FINANCIAL INSTRUMENTS ---
+    { sub: "Banking", q: "What are 'Prompt Corrective Action' (PCA) norms?", options: ["Rules for quick loan approvals", "A framework by RBI to monitor banks with weak financial metrics", "A system for rapid infrastructure funding", "Guidelines for digital payment security"], correct: 1, exp: "PCA is a framework under which the RBI monitors banks that hit certain risk thresholds in terms of capital-to-risk weighted assets, net NPA, and return on assets." },
+    { sub: "Financial Markets", q: "With reference to 'Participatory Notes' (P-Notes), consider the following:\n1. They are issued by registered FPIs to overseas investors.\n2. The investors do not need to register with SEBI directly.\n3. They are often scrutinized for their lack of transparency regarding the ultimate owner.", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], correct: 3, exp: "P-Notes allow foreign investors to invest in Indian stocks without direct registration, making them a popular but highly regulated 'offshore derivative instrument'." },
+    { sub: "Banking", q: "The term 'Capital Adequacy Ratio' (CAR) is maintained to:", options: ["Ensure banks have enough capital to absorb losses", "Limit the amount of gold a bank can hold", "Fixed the ratio of savings to current accounts", "Regulate the number of bank branches"], correct: 0, exp: "CAR (or CRAR) ensures that a bank has a cushion to absorb a reasonable amount of losses and complies with Basel III norms." },
+    { sub: "Financial Markets", q: "What is a 'Sovereign Gold Bond' (SGB)?", options: ["Physical gold sold by RBI", "Government securities denominated in grams of gold", "Gold imported from foreign central banks", "A loan given against gold jewelry"], correct: 1, exp: "SGBs are substitutes for holding physical gold; investors pay the issue price in cash and receive the market value of gold at maturity plus a fixed interest rate." },
+
+    // --- MACROECONOMICS & INTERNATIONAL ---
+    { sub: "Macroeconomics", q: "The 'Middle Income Trap' refers to a situation where a country:", options: ["Becomes too wealthy to receive aid", "Attains a certain level of income but gets stuck there", "Has too many billionaires", "Experiences sudden hyperinflation"], correct: 1, exp: "This occurs when a country's growth plateaus after reaching middle-income levels, failing to transition to a high-income economy due to lost competitive advantages." },
+    { sub: "International", q: "Which organization releases the 'Global Risk Report'?", options: ["IMF", "World Bank", "World Economic Forum (WEF)", "WTO"], correct: 2, exp: "The WEF releases this report annually before its Davos meeting, highlighting the top risks facing the world over short and long-term horizons." },
+    { sub: "Concepts", q: "What is 'V-shaped' economic recovery?", options: ["Slow and steady growth", "Rapid decline followed by an equally rapid recovery", "Economic growth that never recovers", "Growth that remains stagnant for years"], correct: 1, exp: "A V-shaped recovery involves a sharp dip in economic activity (like during a pandemic) followed by a swift and strong rebound to previous levels." },
+    { sub: "International", q: "The 'Financial Action Task Force' (FATF) is primarily concerned with:", options: ["Global trade disputes", "Money laundering and terror financing", "Climate change funding", "Health emergency coordination"], correct: 1, exp: "FATF is a global watchdog that sets standards to prevent illegal activities like money laundering and the financing of terrorism." },
+
+    // --- ADVANCED FISCAL & POLICY ---
+    { sub: "Fiscal Policy", q: "What is the 'Off-Budget Borrowing'?", options: ["Borrowing by the government directly from RBI", "Loans taken by state-owned entities that are not part of the official budget deficit", "Foreign aid received by NGOs", "Taxes collected but not spent"], correct: 1, exp: "Off-budget borrowings are loans taken by PSUs or other agencies where the principal and interest are paid by the government, often used to keep the official fiscal deficit low." },
+    { sub: "Taxation", q: "The 'Equalization Levy' in India is applied to:", options: ["Income of all citizens", "Digital advertising services provided by non-resident companies", "Agricultural income above 10 lakhs", "Goods exported to SEZ"], correct: 1, exp: "Often called the 'Google Tax,' it targets digital transactions and advertising revenues of foreign companies that do not have a physical presence in India." },
+    { sub: "Fiscal Policy", q: "The 'Tax-to-GDP' ratio of a country indicates:", options: ["The efficiency of the central bank", "The size of the country's tax net relative to its economy", "The total amount of debt owed to foreign countries", "The rate of inflation"], correct: 1, exp: "A higher tax-to-GDP ratio suggests that the government can better finance its expenditures and has a more formalized economy." },
+
+    // --- TRADE & AGRICULTURE ---
+    { sub: "Trade", q: "What is 'Trade Facilitation Agreement' (TFA) of WTO?", options: ["A deal to increase tariffs", "An agreement to simplify and modernize customs procedures", "A treaty to ban maritime trade", "A protocol for agricultural subsidies"], correct: 1, exp: "The TFA aims to speed up the movement, release, and clearance of goods, including goods in transit, reducing the cost of global trade." },
+    { sub: "Agriculture", q: "With reference to 'Organic Farming' in India, consider the following:\n1. Sikkim is the first fully organic state in the world.\n2. The Paramparagat Krishi Vikas Yojana (PKVY) promotes organic farming.\n\nWhich is correct?", options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"], correct: 2, exp: "Both are correct. Sikkim achieved this feat in 2016, and PKVY is the flagship scheme to encourage chemical-free farming." },
+
+    // --- RECENT TRENDS (2025-26) ---
+    { sub: "Concepts", q: "What is 'Shrinkflation'?", options: ["Inflation in the price of shrinking assets", "Reducing the size/quantity of a product while keeping the price same", "Negative inflation across all sectors", "A reduction in the number of banks"], correct: 1, exp: "Shrinkflation is a form of hidden inflation where companies reduce product volume (e.g., fewer chips in a bag) to maintain price points amidst rising costs." },
+    { sub: "Digital Finance", q: "The 'Unified Lending Interface' (ULI) recently launched by RBI aims to:", options: ["Merge all banks", "Facilitate seamless credit to small and rural borrowers", "Print digital coins", "Regulate the stock market"], correct: 1, exp: "ULI is designed to reduce the time for credit appraisal by providing a digital platform that shares borrower data with lenders, especially for those without a long credit history." },
+    { sub: "Concepts", q: "The term 'Greedflation' refers to:", options: ["Inflation caused by the greed of consumers", "Companies raising prices to increase profit margins beyond rising costs", "High inflation in the luxury goods sector", "Illegal hoarding of essential commodities"], correct: 1, exp: "Greedflation suggests that corporate price hikes contribute more to inflation than traditional factors like wage increases or supply chain issues." },
+    { sub: "S&T-Econ", q: "In the context of the economy, 'Generative AI' is expected to impact:", options: ["Only the IT sector", "Only the creative arts", "Total factor productivity across multiple sectors", "Only government tax collection"], correct: 2, exp: "Gen-AI is considered a general-purpose technology that can automate tasks, enhance creativity, and significantly boost productivity across diverse industries." },
+
+    // --- MISCELLANEOUS CONCEPTS ---
+    { sub: "Concepts", q: "What is 'Regulatory Sandboxing'?", options: ["A physical space for banks to keep cash", "A controlled environment for testing new financial products/innovations", "A method of punishing fraudulent companies", "A system for cleaning up bad loans"], correct: 1, exp: "Regulatory sandboxing allows fintech firms to live-test their products with a small group of users under the supervision of a regulator like RBI." },
+    { sub: "Banking", q: "The 'Internal Ombudsman' mechanism in banks is meant for:", options: ["Supervising the CEO", "Handling customer complaints internally before they go to the RBI", "Monitoring the bank's stock price", "Managing the bank's foreign branches"], correct: 1, exp: "It is an independent top-level grievance redressal system within the bank to ensure customer complaints are resolved fairly without external escalation." },
+    { sub: "Concepts", q: "What is 'Creative Destruction' in economics?", options: ["The accidental burning of factories", "The process where innovation kills off old, inefficient industries", "Intentional damage to the economy by competitors", "The collapse of a currency"], correct: 1, exp: "Coined by Joseph Schumpeter, it describes the 'perennial gale' of innovation where new products and methods revolutionize the economic structure from within." },
+    { sub: "Fiscal Policy", q: "The 'Gender Budgeting' in India refers to:", options: ["A separate budget for women", "Allocating a portion of the budget specifically for women's development", "Taxing men more than women", "Giving women more say in the Finance Ministry"], correct: 1, exp: "It is a strategy to achieve gender equality by ensuring that the government's budget reflects and addresses the specific needs of women." },
+    { sub: "Banking", q: "The 'Capital Conservation Buffer' (CCB) is a requirement for:", options: ["Only Public Sector Banks", "All Commercial Banks under Basel III", "Only Foreign Banks", "Only NBFCs"], correct: 1, exp: "CCB requires banks to build up capital during good times that can be used to absorb losses during periods of economic stress." },
+    { sub: "External Sector", q: "What is 'Export Preparedness Index' (EPI)?", options: ["A report by the WTO", "An index by NITI Aayog to rank Indian states on export performance", "A ranking of countries by the World Bank", "A list of banned export items"], correct: 1, exp: "EPI ranks states and UTs on parameters like policy, business ecosystem, and export performance to identify regional strengths and weaknesses." }
+];
+
+let currentIdx = 0;
+let answers = new Array(economyDB.length).fill(null);
+let reviewMode = false;
+let timer = 60 * 60;
+
+function render() {
+    const q = economyDB[currentIdx];
+    document.getElementById('q-meta').innerText = `${q.sub} | Question ${currentIdx + 1}`;
+    document.getElementById('q-text').innerText = q.q;
+    
+    let html = '';
+    q.options.forEach((opt, i) => {
+        let cls = 'option';
+        if (reviewMode) {
+            if (i === q.correct) cls += ' correct';
+            if (answers[currentIdx] === i && i !== q.correct) cls += ' wrong';
+        } else if (answers[currentIdx] === i) cls += ' selected';
+        html += `<div class="${cls}" onclick="select(${i})">${opt}</div>`;
+    });
+    document.getElementById('options-box').innerHTML = html;
+
+    const expBox = document.getElementById('explanation');
+    if (reviewMode) {
+        expBox.classList.remove('hidden');
+        expBox.innerHTML = `<div class="exp"><b>Analysis:</b> ${q.exp}</div>`;
+    }
+    
+    renderPalette();
+}
+
+function select(i) { if(!reviewMode) { answers[currentIdx] = i; render(); } }
+function move(d) { currentIdx = (currentIdx + d + economyDB.length) % economyDB.length; render(); }
+function renderPalette() {
+    document.getElementById('palette').innerHTML = economyDB.map((_, i) => 
+        `<div class="nav-btn ${i===currentIdx?'active':''} ${answers[i]!==null?'done':''}" onclick="currentIdx=${i};render()">${i+1}</div>`
+    ).join('');
+}
+
+function submit() {
+    if(!confirm("Submit Economy Mock?")) return;
+    document.getElementById('test-view').classList.add('hidden');
+    document.getElementById('results').classList.remove('hidden');
+    
+    let score = 0, subStats = {};
+    economyDB.forEach((q, i) => {
+        if(!subStats[q.sub]) subStats[q.sub] = { c: 0, t: 0 };
+        subStats[q.sub].t++;
+        if(answers[i] === q.correct) { score += 2; subStats[q.sub].c++; }
+        else if(answers[i] !== null) score -= 0.66;
+    });
+
+    document.getElementById('score').innerText = score.toFixed(2);
+    document.getElementById('analytics').innerHTML = Object.keys(subStats).map(s => {
+        let pct = Math.round((subStats[s].c / subStats[s].t) * 100);
+        return `<div style="margin-bottom:1rem">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:0.9rem">
+                <span>${s}</span><span>${pct}%</span>
+            </div>
+            <div class="chart-bar"><div class="chart-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+}
+
+function startReview() {
+    reviewMode = true; currentIdx = 0;
+    document.getElementById('results').classList.add('hidden');
+    document.getElementById('test-view').classList.remove('hidden');
+    document.getElementById('finish-btn').classList.add('hidden');
+    document.getElementById('timer').innerText = "REVIEW MODE";
+    render();
+}
+
+render();
+setInterval(() => { if(timer > 0 && !reviewMode) { timer--; let m=Math.floor(timer/60), s=timer%60; document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`; } }, 1000);
+</script>
+</body>
+</html>
